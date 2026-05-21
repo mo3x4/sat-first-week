@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAT Week 1 Study Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c12;
+    --card: #14141e;
+    --border: #252535;
+    --math: #fb923c;
+    --rw: #38bdf8;
+    --test: #c084fc;
+    --text: #e2e2f0;
+    --muted: #5a5a78;
+    --done: #22c55e;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    padding: 28px 18px 60px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .top-label {
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  h1 span { color: var(--math); }
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+  }
+
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .day-focus {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .day-badge {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: .05em;
+  }
+  .badge-study { background: #1a2535; color: var(--rw); }
+  .badge-test  { background: #1e1a2e; color: var(--test); }
+  .badge-rest  { background: #1c1c1c; color: var(--muted); }
+
+  .day-body { padding: 16px 18px 18px; display: none; }
+  .day-body.open { display: block; }
+
+  .section-title {
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #1a1a28;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .task:last-child { border-bottom: none; }
+  .task input[type=checkbox] {
+    appearance: none;
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    margin-top: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all .15s;
+  }
+  .task input[type=checkbox]:checked {
+    background: var(--done);
+    border-color: var(--done);
+  }
+  .task input[type=checkbox]:checked + .task-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .task-text { flex: 1; }
+  .tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tag-math { background: #2a1a0e; color: var(--math); }
+  .tag-rw   { background: #0e1e2a; color: var(--rw); }
+  .tag-rev  { background: #1e1a2e; color: var(--test); }
+
+  .tip {
+    margin-top: 14px;
+    background: #0f1520;
+    border-left: 3px solid var(--rw);
+    padding: 10px 14px;
+    font-size: 11.5px;
+    color: #94a3b8;
+    border-radius: 0 6px 6px 0;
+  }
+  .tip-math { border-left-color: var(--math); }
+
+  .chevron {
+    font-size: 12px;
+    color: var(--muted);
+    transition: transform .2s;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  .summary-bar {
+    background: #0f0f18;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  a { color: var(--rw); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="top-label">SAT Target: 1550 &nbsp;·&nbsp; Week 1 of 12</div>
+<h1>Your <span>Week 1</span><br>Study Plan</h1>
+<p class="subtitle">College Panda Math · Meltzer Grammar · Strategic Test Prep R&W</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot" style="background:var(--math)"></div>Math (College Panda)</div>
+  <div class="legend-item"><div class="dot" style="background:var(--rw)"></div>Reading & Writing</div>
+  <div class="legend-item"><div class="dot" style="background:var(--test)"></div>Review / Practice</div>
+</div>
+
+<!-- DAY 1 -->
+<div class="day-card">
+  <div class="day-header" onclick="toggle(this)">
+    <div>
+      <div class="day-name">Monday</div>
+      <div class="day-focus">Exponents & Radicals · R&W Orientation</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="day-badge badge-study">~2.5 hrs</span>
+      <span class="chevron">▼</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="section-title" style="color:var(--math)">Math — College Panda Ch. 1</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Read Ch. 1: Exponents & Radicals — laws of exponents, solving equations with exponents, simplifying square roots</span><span class="tag tag-math">~45 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Complete all Chapter 1 exercises in the workbook. Write out every step — don't skip</span><span class="tag tag-math">~30 min</span></div>
+
+    <div class="section-title" style="color:var(--rw);margin-top:16px">R&W — YouTube</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Watch first 2 videos of <a href="https://www.youtube.com/playlist?list=PLfCCnEv2UFBGhA3X0GhD6PNOs-_V5w8IL" target="_blank">Strategic Test Prep Digital SAT R&W Series</a> — get an overview of the section structure</span><span class="tag tag-rw">~40 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Read Meltzer Grammar Ch. 1–2 (Sentence Structure basics). Take brief notes on rules</span><span class="tag tag-rw">~30 min</span></div>
+
+    <div class="tip">💡 Don't rush Ch. 1 of College Panda. Exponent rules come back in harder chapters like Quadratics and Exponential Growth.</div>
+  </div>
+</div>
+
+<!-- DAY 2 -->
+<div class="day-card">
+  <div class="day-header" onclick="toggle(this)">
+    <div>
+      <div class="day-name">Tuesday</div>
+      <div class="day-focus">Percent · Expressions · Grammar rules</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="day-badge badge-study">~2.5 hrs</span>
+      <span class="chevron">▼</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="section-title" style="color:var(--math)">Math — College Panda Ch. 2 & 6</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Read Ch. 2: Percent — percent change, compound interest, percent of percent traps</span><span class="tag tag-math">~30 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Read Ch. 6: Expressions — factoring, expanding, FOIL, difference of squares</span><span class="tag tag-math">~25 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Do all exercises for both chapters</span><span class="tag tag-math">~30 min</span></div>
+
+    <div class="section-title" style="color:var(--rw);margin-top:16px">R&W — YouTube + Meltzer</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Watch next 2 videos in Strategic Test Prep R&W series (question type breakdowns)</span><span class="tag tag-rw">~40 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Meltzer Grammar: Verbs & Agreement chapter — do the practice questions at the end</span><span class="tag tag-rw">~20 min</span></div>
+  </div>
+</div>
+
+<!-- DAY 3 -->
+<div class="day-card">
+  <div class="day-header" onclick="toggle(this)">
+    <div>
+      <div class="day-name">Wednesday</div>
+      <div class="day-focus">Equations · R&W Reading strategies</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="day-badge badge-study">~2.5 hrs</span>
+      <span class="chevron">▼</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="section-title" style="color:var(--math)">Math — College Panda Ch. 7 & 8</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Read Ch. 7: Manipulating & Solving Equations — isolating variables, cross-multiplying, multi-step setups</span><span class="tag tag-math">~30 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Read Ch. 8: Other Types of Equation Questions — absolute value, no solution / infinite solutions</span><span class="tag tag-math">~25 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Complete exercises for both chapters — flag any you get wrong</span><span class="tag tag-math">~25 min</span></div>
+
+    <div class="section-title" style="color:var(--rw);margin-top:16px">R&W — YouTube</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Watch 2 more Strategic Test Prep videos (focus: how to approach Reading passages on digital SAT)</span><span class="tag tag-rw">~40 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Meltzer: Punctuation chapter (commas, semicolons, colons). These are high-frequency on dSAT</span><span class="tag tag-rw">~20 min</span></div>
+
+    <div class="tip">💡 Ch. 8 (no solution / infinite solutions) is a favourite SAT trap — give it full attention.</div>
+  </div>
+</div>
+
+<!-- DAY 4 -->
+<div class="day-card">
+  <div class="day-header" onclick="toggle(this)">
+    <div>
+      <div class="day-name">Thursday</div>
+      <div class="day-focus">Lines & Linear Models · Transitions & Rhetoric</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="day-badge badge-study">~2.5 hrs</span>
+      <span class="chevron">▼</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="section-title" style="color:var(--math)">Math — College Panda Ch. 10 & 11</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Read Ch. 10: Lines & Linear Relationships — slope, intercepts, parallel/perpendicular</span><span class="tag tag-math">~30 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Read Ch. 11: Interpreting Linear Equations & Models — what slope and intercept mean in context (very common on SAT)</span><span class="tag tag-math">~20 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Do all exercises. Draw graphs by hand for any question you get wrong</span><span class="tag tag-math">~25 min</span></div>
+
+    <div class="section-title" style="color:var(--rw);margin-top:16px">R&W — Meltzer + Khan</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Meltzer: Transitions chapter — additive, contrastive, causal. Practice all examples</span><span class="tag tag-rw">~25 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Khan Academy: do 10 R&W practice questions on their SAT section (any type) — apply what you've read</span><span class="tag tag-rw">~20 min</span></div>
+  </div>
+</div>
+
+<!-- DAY 5 -->
+<div class="day-card">
+  <div class="day-header" onclick="toggle(this)">
+    <div>
+      <div class="day-name">Friday</div>
+      <div class="day-focus">Functions · SupertutorTV strategy</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="day-badge badge-study">~2 hrs</span>
+      <span class="chevron">▼</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="section-title" style="color:var(--math)">Math — College Panda Ch. 9</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Read Ch. 9: Functions — notation, evaluating, domain/range, composite functions</span><span class="tag tag-math">~30 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Complete all Chapter 9 exercises</span><span class="tag tag-math">~25 min</span></div>
+
+    <div class="section-title" style="color:var(--rw);margin-top:16px">R&W — SupertutorTV</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Watch SupertutorTV: "4 Tips to ROCK the SAT Reading Section" + 1 grammar video of your choice</span><span class="tag tag-rw">~35 min</span></div>
+
+    <div class="tip">💡 Friday is lighter on purpose. Consolidate the week — reread any flagged exercises from Mon–Thu.</div>
+  </div>
+</div>
+
+<!-- DAY 6 -->
+<div class="day-card">
+  <div class="day-header" onclick="toggle(this)">
+    <div>
+      <div class="day-name">Saturday</div>
+      <div class="day-focus">Mini Practice Test + Error Review</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="day-badge badge-test">~3 hrs</span>
+      <span class="chevron">▼</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="section-title" style="color:var(--test)">Timed Practice</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Do 1 full R&W module from Bluebook (College Board's official digital SAT app) under timed conditions — 27 questions, 32 min</span><span class="tag tag-rev">~35 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Do 1 full Math module from Bluebook — timed, no pausing</span><span class="tag tag-rev">~35 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Error review: for every wrong answer, write down (1) what type it was, (2) which rule you missed, (3) the correct approach</span><span class="tag tag-rev">~60 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Re-read College Panda chapters for any math topic you got wrong today</span><span class="tag tag-math">~30 min</span></div>
+
+    <div class="tip tip-math">⚡ The error log is more important than the practice itself. Don't skip it.</div>
+  </div>
+</div>
+
+<!-- DAY 7 -->
+<div class="day-card">
+  <div class="day-header" onclick="toggle(this)">
+    <div>
+      <div class="day-name">Sunday</div>
+      <div class="day-focus">Rest + Light Review</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="day-badge badge-rest">~45 min</span>
+      <span class="chevron">▼</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="section-title" style="color:var(--muted)">Optional Light Work</div>
+    <div class="task"><input type="checkbox"><span class="task-text">Flip through your error log from Saturday — just read it, don't redo problems</span><span class="tag tag-rev">~15 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Skim Meltzer grammar notes you wrote this week</span><span class="tag tag-rw">~15 min</span></div>
+    <div class="task"><input type="checkbox"><span class="task-text">Rest. Walk, sleep, eat well. Discipline needs recovery to compound.</span><span class="tag tag-rev">—</span></div>
+  </div>
+</div>
+
+<!-- Summary -->
+<div class="summary-bar">
+  <div>
+    <div class="stat-val" style="color:var(--math)">5</div>
+    <div class="stat-label">College Panda chapters</div>
+  </div>
+  <div>
+    <div class="stat-val" style="color:var(--rw)">~10</div>
+    <div class="stat-label">YouTube videos</div>
+  </div>
+  <div>
+    <div class="stat-val" style="color:var(--test)">2</div>
+    <div class="stat-label">Bluebook modules</div>
+  </div>
+</div>
+
+<script>
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const chevron = header.querySelector('.chevron');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    chevron.classList.toggle('open', !isOpen);
+  }
+  // Open Monday by default
+  document.querySelector('.day-header').click();
+</script>
+</body>
+</html>
